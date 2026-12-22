@@ -93,7 +93,7 @@ The workhorse framework for any length of copy.
 3. **Solve**: Present your product as the path to relief.
 
 Example:
-> You're spending $5,000/month on ads but have no idea which ones actually drive revenue. (Problem)
+> You're spending \$5,000/month on ads but have no idea which ones actually drive revenue. (Problem)
 >
 > Every day without attribution data, you're guessing — pouring money into campaigns that might be doing nothing while starving the ones that work. (Agitate)
 >

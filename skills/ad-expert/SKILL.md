@@ -42,7 +42,7 @@ Plan, create, and optimize paid advertising campaigns across all major platforms
 **Audience size:** 3B+ monthly active users
 **Strengths:** Visual storytelling, lookalike audiences, retargeting pixel, broad targeting with AI optimization
 **Ad formats:** Single image, carousel, video, Stories, Reels, collection, lead forms
-**Typical CPM:** $5-15 (varies by audience and objective)
+**Typical CPM:** \$5-15 (varies by audience and objective)
 
 **Campaign structure:**
 ```
@@ -100,7 +100,7 @@ Campaign (budget + settings)
 **Best for:** B2B, enterprise SaaS, recruiting, professional services, high-ticket offers
 **Strengths:** Professional targeting (job title, company, industry, seniority)
 **Ad formats:** Single image, carousel, video, text ads, message ads, document ads, lead gen forms
-**Typical CPM:** $30-80 (expensive but highly targeted)
+**Typical CPM:** \$30-80 (expensive but highly targeted)
 
 **Best practices:**
 - Use job title + company size for targeting
@@ -108,7 +108,7 @@ Campaign (budget + settings)
 - Document ads (PDF carousels) get strong engagement
 - Thought leadership content outperforms hard sells
 - Retarget website visitors and video viewers
-- Minimum budget: $50/day per campaign
+- Minimum budget: \$50/day per campaign
 
 ### YouTube Ads
 
@@ -224,11 +224,11 @@ For a new campaign with no historical data:
 1. **Start with one platform** — Don't spread thin
 2. **Allocate 70% to proven, 20% to testing, 10% to experiments**
 3. **Minimum viable budget per platform:**
-   - Meta: $20/day per ad set
-   - Google Search: $30/day per campaign
-   - TikTok: $20/day per ad group
-   - LinkedIn: $50/day per campaign
-   - YouTube: $30/day per campaign
+   - Meta: \$20/day per ad set
+   - Google Search: \$30/day per campaign
+   - TikTok: \$20/day per ad group
+   - LinkedIn: \$50/day per campaign
+   - YouTube: \$30/day per campaign
 4. **Test for 7-14 days** before making optimization decisions
 5. **Scale winners by 20% every 3-5 days** (not more, to avoid audience fatigue)
 

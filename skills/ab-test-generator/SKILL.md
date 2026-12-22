@@ -1,6 +1,6 @@
 ---
 name: ab-test-generator
-description: "Reads page analytics and click data from Humblytics, generates A/B test hypotheses with element selectors, and launches no-code split tests via the Humblytics MCP. Use when creating A/B tests, split tests, multivariate tests, or when you need to test headlines, CTAs, layouts, or pricing. Triggers: A/B test, split test, experiment, test hypothesis, launch test, variant."
+description: "Reads page analytics and click data from Humblytics, generates A/B test hypotheses with element selectors, and drafts no-code split tests via the Humblytics MCP for you to approve before they go live. Use when creating A/B tests, split tests, multivariate tests, or when you need to test headlines, CTAs, layouts, or pricing. Triggers: A/B test, split test, experiment, test hypothesis, launch test, variant."
 metadata:
   version: 1.0.0
   author: Humblytics
@@ -10,15 +10,15 @@ metadata:
 
 ## Purpose
 
-Generate data-driven A/B test configurations from Humblytics analytics and heatmap data. This skill creates complete test definitions including hypotheses, variant specifications with CSS/element selectors, success metrics, sample size requirements, and can launch tests directly through the Humblytics MCP.
+Generate data-driven A/B test configurations from Humblytics analytics and heatmap data. This skill creates complete test definitions including hypotheses, variant specifications with CSS/element selectors, success metrics, sample size requirements, and can create the test as a draft through the Humblytics MCP. A person approves it before any visitor sees it.
 
-Live data comes from the Humblytics MCP (server `humblytics`) — read tools like `get_page_details`, `get_clicks_details`, and `get_split_test_recommendations`, and write tools like `create_split_test`, `update_split_test`, and `stop_split_test`.
+Live data comes from the Humblytics MCP (server `humblytics`) — read tools like `get_page_details`, `get_clicks_details`, and `get_split_test_recommendations`, and write tools like `create_split_test`, `activate_split_test`, `update_split_test`, and `stop_split_test`.
 
 ## When to Use
 
 - Creating A/B tests from conversion data or heatmap insights
 - Generating test hypotheses for a specific page or funnel step
-- Launching no-code split tests via the Humblytics MCP
+- Creating no-code split tests via the Humblytics MCP, then launching them once approved
 - Calculating required sample size and test duration
 - Designing multivariate test matrices
 - Reviewing and iterating on existing test results
@@ -54,7 +54,7 @@ MCP tools (analytics reads take `start`, `end` (ISO-8601), and `timezone`):
 - `get_page_details` (page param) — Single-page deep dive (UTM, device, country, scroll depth, bounce)
 - `get_clicks_details` (page param) — Click data with UTM attribution (there is no heatmap endpoint; click data is the closest analogue)
 - `get_forms_details` (page param) — Form submissions and conversion rates for that page (no generic events tool exists)
-- `list_split_tests` — List existing experiments. Optionally filter by status (`active`/`complete`)
+- `list_split_tests` — List existing experiments. Optionally filter by status (`draft`/`active`/`complete`)
 
 ### Step 2: Identify Test Opportunities
 
@@ -121,46 +121,55 @@ Present this clearly:
 
 ### Step 5: Define Test Configuration
 
-Create the test spec and pass it as the `create_split_test` tool input. The required shape is:
+Create the test spec and pass it as the `create_split_test` tool input. The result is a **draft**: no visitor sees it until the person approves it in Step 6.
+
+A test that changes elements on the page (`type: "nocode"`):
 
 ```json
 {
-  "name": "descriptive-test-name",
+  "name": "pricing-hero-cta-copy",
   "page": "/pricing",
-  "type": "a_b",
+  "type": "nocode",
+  "goal": "form_submissions",
+  "auto_stop_days": 30,
   "variants": [
-    { "label": "control", "is_control": true, "changes": [] },
     {
-      "label": "variant-a",
+      "label": "Variant B: new CTA copy",
       "changes": [
-        {
-          "selector": "#hero-cta",
-          "attribute": "textContent",
-          "value": "See Your Analytics"
-        }
+        { "selector": "#hero-cta", "op": "text", "value": "See Your Analytics" }
       ]
     }
-  ],
-  "goal": "form_submission",
-  "auto_stop_days": 30
+  ]
 }
 ```
 
-Required fields: `name`, `page`, `type` (use `"a_b"` for selector-based tests; valid enum: `a_b`, `component_a_b`, `multivariate`, `component_multivariate`), `variants` (each with `label` + `changes`). Mark the control variant with `is_control: true` rather than relying on a magic label value like `"control"`.
-Optional: `goal` (primary conversion event), `auto_stop_days` (auto-end the test after N days, 1–30).
+A test that sends visitors to a different page (`type: "redirect"`) uses `url` instead of `changes`:
 
-`goal` enum: `click_through`, `form_submission`, `bounce_rate`, `session_time`, `destination_page`, `external_destination`, `revenue`. A plain "conversion" goal maps to `form_submission`. The `revenue` goal requires a connected revenue source (e.g. a Stripe/revenue connector) — don't select it unless revenue tracking is live for the property.
+```json
+{ "label": "Variant B: new page", "url": "/pricing-v2" }
+```
 
-> **TBD — confirm the `changes[]` schema against a live `create_split_test` call.** This skill documents `attribute: "textContent"`, but some tooling uses `op: "text"`. The exact shape (`attribute` vs `op`, and the allowed values) has not been verified against a live create here — treat it as unconfirmed and validate before relying on it.
+- **Required:** `name`, `page`, `type` and `variants` (1 to 3). Do not add a control: Humblytics creates it from the current page.
+- **`changes[]`:** each has a `selector`, an `op` (`text`, `css`, `html`, `image`, `delete`, `duplicate`) and a `value`. For `css`, `value` is an object of CSS properties. For `delete` and `duplicate`, pass an empty string.
+- **`goal`** (optional): `click_through_rate`, `form_submissions`, `bounce_rate`, `session_time`, `page_funnel`, `external_page_funnel` or `revenue`. Use `form_submissions` when the conversion is a form. Only use `revenue` when a revenue source such as Stripe is connected for the property.
+- **`auto_stop_days`** (optional): 1 to 30. A test stops after 30 days unless you set fewer.
 
-### Step 6: Launch or Document
+`get_split_test_recommendations` returns fields that map straight onto a change: `element_selector` to `selector`, `change_type` to `op`, `variant_value` to `value`.
+
+### Step 6: Get Approval, Then Launch
 
 **To launch via the MCP:**
-- `create_split_test` — Create and start the test (input shape above)
-- `get_split_test` (id) — Experiment details with per-variant metrics inline (no separate results call — variant metrics come back in the same response). Only act on a variant once its confidence is >= 70.
-- `update_split_test` (id) — Update an active experiment. Input: `{ "name": "...", "auto_stop_days": N }` (1–30)
-- `stop_split_test` (id) — Stop a running experiment. Input: `{ "reason": "..." }`
-- `get_split_test_recommendations` (page param) — AI-generated split-test suggestions for a page
+1. `create_split_test` saves the draft. Nothing reaches visitors.
+2. Show the person the plan: the page, every change, the goal and how long it will run.
+3. `activate_split_test` (`experimentId`) asks the person to approve, then puts the test live. If they decline, nothing changes.
+4. If the client can't show an approval prompt, the tool returns a link. Post it in the chat, ask them to press **Activate test**, then check `get_split_test` until `status` is `active`.
+
+Never tell the person a test is live until `status` is `active`.
+
+**To manage a test:**
+- `get_split_test` (`experimentId`): details with per-variant metrics in the same response. Only act on a variant once its confidence is >= 70.
+- `update_split_test` (`experimentId`): change the `name` or `auto_stop_days` of a draft or a running test.
+- `stop_split_test` (`experimentId`, optional `reason`): stops a running test for good, after the person approves. It can't be restarted.
 
 **To document for manual launch:**
 - Output the full test specification

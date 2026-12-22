@@ -86,9 +86,9 @@ For each source → campaign → ad level:
 
 | Source | Campaign | Spend | Clicks | Signups | Revenue | ROAS |
 |--------|----------|-------|--------|---------|---------|------|
-| google/cpc | brand-search | $1,200 | 340 | 28 | $4,200 | 3.5× |
-| meta/paid | lookalike-v3 | $2,800 | 1,240 | 42 | $1,680 | 0.6× |
-| organic | seo-longtail | $0 | 860 | 31 | $3,720 | ∞ |
+| google/cpc | brand-search | \$1,200 | 340 | 28 | \$4,200 | 3.5× |
+| meta/paid | lookalike-v3 | \$2,800 | 1,240 | 42 | \$1,680 | 0.6× |
+| organic | seo-longtail | \$0 | 860 | 31 | \$3,720 | ∞ |
 
 ### Step 3: ROAS Ranking + Waste Detection
 
@@ -104,7 +104,7 @@ Sort campaigns into four tiers:
 | **Kill** | < 0.5× | Reallocate budget immediately |
 
 **Waste detection rules:**
-- Campaign has > $500 spend and < 1× ROAS → hard flag
+- Campaign has > \$500 spend and < 1× ROAS → hard flag
 - Ad set has > 100 clicks and 0 conversions → landing page or audience mismatch
 - Campaign clicks but no UTMs → invisible to attribution, fix tracking first
 
@@ -128,17 +128,17 @@ Build a specific reallocation plan:
 
 ```
 CURRENT ALLOCATION (monthly):
-- Google Ads: $8,000 (2.1× ROAS)
-- Meta Ads:   $12,000 (0.9× ROAS)
-- LinkedIn:   $3,000 (4.2× ROAS)
+- Google Ads: USD 8,000 (2.1× ROAS)
+- Meta Ads:   USD 12,000 (0.9× ROAS)
+- LinkedIn:   USD 3,000 (4.2× ROAS)
 
 RECOMMENDED REALLOCATION:
-- Google Ads: $9,000 (+$1,000) — scale branded search
-- Meta Ads:   $6,000 (-$6,000) — kill "lookalike-v3", keep retargeting only
-- LinkedIn:   $7,000 (+$4,000) — scale the 4.2× ROAS campaign
-- Reserve:    $4,000 — test new channel (TikTok or YouTube)
+- Google Ads: USD 9,000 (+USD 1,000) — scale branded search
+- Meta Ads:   USD 6,000 (-USD 6,000) — kill "lookalike-v3", keep retargeting only
+- LinkedIn:   USD 7,000 (+USD 4,000) — scale the 4.2× ROAS campaign
+- Reserve:    USD 4,000 — test new channel (TikTok or YouTube)
 
-NET CHANGE: $0 (same total budget)
+NET CHANGE: USD 0 (same total budget)
 EXPECTED ROAS LIFT: 1.6× → 2.4× (projected)
 ```
 
@@ -176,7 +176,7 @@ TRACKING GAPS:
 ## Attribution Principles
 
 1. **Revenue over clicks.** A campaign with 10× the clicks of another means nothing if it doesn't drive revenue.
-2. **Absolute wins matter, not just ROAS.** A 10× ROAS campaign at $200/mo spend matters less than a 2× ROAS campaign at $20K/mo.
+2. **Absolute wins matter, not just ROAS.** A 10× ROAS campaign at \$200/mo spend matters less than a 2× ROAS campaign at \$20K/mo.
 3. **Kill slowly, scale cautiously.** A low ROAS campaign might be the top-funnel driver. Check assisted conversions before killing.
 4. **UTM hygiene is everything.** Without clean UTMs, attribution is fiction. Fix tracking before fixing spend.
 5. **Blended CAC is the truth.** Per-campaign ROAS is useful, but blended CAC tells you whether the business model works.

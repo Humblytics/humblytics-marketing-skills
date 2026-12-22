@@ -35,15 +35,24 @@ Followed by markdown content with these sections:
 - Core workflow or principles
 - Related Skills
 
+### Dollar amounts in `SKILL.md`
+
+Claude Code can read `$` followed by a digit in a `SKILL.md` as a placeholder for the user's own words, so "$5-15" can reach the agent as "work.-15". Write `\$5` in normal text and `USD 5` inside code blocks. Files under `skills/_shared/` are not affected. Check before you commit; this should print nothing:
+
+```bash
+grep -rnE '(^|[^\\])\$[0-9]' skills/*/SKILL.md
+```
+
 ## Humblytics MCP
 
 Skills that use live data call the **Humblytics MCP server** — they invoke `mcp__humblytics__*` tools, never raw HTTP. There is no base URL or `curl` in the skills.
 
 - **Server name**: `humblytics`
-- **URL**: `https://mcp.humblytics.com/v1` (Streamable HTTP, 37 tools)
+- **URL**: `https://mcp.humblytics.com/v1` (Streamable HTTP)
 - **Auth**: sent as connection headers — `Authorization: Bearer $HUMBLYTICS_API_KEY`, plus an optional `X-Humblytics-Property-Id: $HUMBLYTICS_PROPERTY_ID` to pin a property. Set once when the server is registered (see the repo README), not per call.
 - **Property**: the MCP auto-resolves the property for a single-property key; for a multi-property key, call `list_properties` and pass the matching `propertyId`.
-- **Tools**: traffic (`get_traffic_summary`, `get_traffic_trends`, `get_traffic_breakdown`, `get_entry_exit_pages`, `get_traffic_realtime`), pages (`get_pages_breakdown`, `get_page_details`), clicks/forms (`get_clicks_breakdown`, `get_clicks_details`, `get_forms_breakdown`, `get_forms_details`), funnels (`query_funnel`, `get_funnel_sankey`, `get_funnel_suggestions`, `list_saved_funnels`, `save_funnel`), split tests (`get_split_test_recommendations`, `create_split_test`, `list_split_tests`, `get_split_test`, `update_split_test`, `stop_split_test`), ads (`get_ads_attribution` + the `list_meta_*`/`get_meta_*` and `list_google_ads_*`/`get_google_ads_connection` tools).
+- **Tools**: traffic (`get_traffic_summary`, `get_traffic_trends`, `get_traffic_breakdown`, `get_entry_exit_pages`, `get_traffic_realtime`), pages (`get_pages_breakdown`, `get_page_details`), clicks/forms (`get_clicks_breakdown`, `get_clicks_details`, `get_forms_breakdown`, `get_forms_details`), funnels (`query_funnel`, `get_funnel_sankey`, `get_funnel_suggestions`, `list_saved_funnels`, `save_funnel`), split tests (`get_split_test_recommendations`, `create_split_test`, `activate_split_test`, `list_split_tests`, `get_split_test`, `update_split_test`, `stop_split_test`), ads (`get_ads_attribution` + the `list_meta_*`/`get_meta_*` and `list_google_ads_*`/`get_google_ads_connection` tools).
+- **Launching tests**: `create_split_test` only saves a draft. `activate_split_test` puts it live after the person approves. Never write that creating a test launches it.
 - **Docs**: https://docs.humblytics.com
 
 The user must connect the MCP with their own API key + property ID. Never accept a key pasted into chat, and never write the literal key into a committed file — it belongs in the MCP connection headers (from `$HUMBLYTICS_API_KEY`). If the `humblytics` MCP tools aren't available, stop and point the user at the README's "Connect in 30 seconds" section.

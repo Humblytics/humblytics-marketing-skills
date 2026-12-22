@@ -163,19 +163,19 @@ Identify the **single biggest lever** — which metric, if improved by 20%, woul
 
 ## Channel Selection Framework
 
-### For B2B SaaS (< $100/mo)
+### For B2B SaaS (< \$100/mo)
 
 **Primary**: Content SEO, Product-led growth, Community
 **Secondary**: Paid search (branded + competitor), LinkedIn organic
 **Tertiary**: Partnerships, integrations marketplace, AppSumo (for launch)
 
-### For B2B SaaS ($100-500/mo)
+### For B2B SaaS (\$100-500/mo)
 
 **Primary**: Content SEO, Outbound email, LinkedIn
 **Secondary**: Paid search, Webinars, Partnerships
 **Tertiary**: Events, PR, ABM
 
-### For B2B SaaS ($500+/mo)
+### For B2B SaaS (\$500+/mo)
 
 **Primary**: Outbound sales, ABM, Events
 **Secondary**: Content SEO, Partnerships, Webinars

@@ -1,8 +1,8 @@
 ---
 name: heatmap-analyst
-description: "Click-engagement analyst that pulls element-level click data, a page-level scroll proxy, and bounce/exit signals from Humblytics to surface UX friction and ignored CTAs. Generates prioritized, data-backed optimization recommendations. NOTE: Humblytics does NOT provide pixel-level click heatmaps, scroll-depth distributions, or rage-click detection — those need a dedicated heatmap tool. Use when auditing element-level click patterns, finding ignored CTAs, gauging scroll engagement, or diagnosing on-page friction. Triggers: click analysis, element clicks, ignored CTA, click engagement, scroll engagement, UX friction, interaction audit."
+description: "Heatmap analyst that reads where visitors click and how far they scroll on any tracked page, split by desktop and mobile, from live Humblytics data. Finds ignored CTAs, clicks on things that aren't clickable, and the point where most visitors stop scrolling, then turns them into prioritized fixes and test ideas. Use when auditing clicks or scroll depth, finding ignored CTAs, comparing desktop and mobile behavior, or diagnosing on-page friction. Triggers: heatmap, click map, scroll map, scroll depth, click analysis, ignored CTA, UX friction, interaction audit."
 metadata:
-  version: 1.0.0
+  version: 1.1.0
   author: Humblytics
 ---
 
@@ -10,18 +10,18 @@ metadata:
 
 ## Purpose
 
-Analyze Humblytics click-engagement data (element/target-level clicks, a single page-level scroll proxy, and bounce/exit signals) to diagnose UX friction and generate prioritized design recommendations. Live data comes from the Humblytics MCP (the click and page tools — `get_clicks_details`, `get_clicks_breakdown`, `get_page_details`, `get_pages_breakdown`, `get_entry_exit_pages`). This skill turns the interaction data Humblytics actually exposes into specific, ranked improvements for layout, CTAs, and content hierarchy.
+Read a page's click and scroll data from Humblytics, work out what is getting in the visitor's way, and return ranked fixes for layout, CTAs and content order. The main tool is `get_heatmap`. It works on any tracked page, with nothing to set up.
 
-> **Scope note — what Humblytics does and does not give you.** Humblytics provides **element/target-level click counts** (with UTM breakdown), a **single average scroll percentage** per page, and **bounce/exit** signals. It does **NOT** provide pixel-level click heatmaps (x/y coordinates), a 25/50/75/100 scroll-depth distribution, rage-click detection, dead-zone maps, or per-device click segmentation. Anything in that second list requires a dedicated heatmap tool (e.g. Hotjar, Microsoft Clarity) — do not promise it from Humblytics. See **"NOT available via Humblytics"** below.
+> **What the data does not include.** `get_heatmap` returns numbers, not a picture. It has no x/y click coordinates, rage-click detection, mouse-movement or attention maps, or session recordings. Don't infer any of these. If the user needs to see the heatmap itself, send them to Heatmaps in the Humblytics app.
 
 ## When to Use
 
 - A page has a high bounce rate and you need to understand *why*
-- CTAs are present but click-through rate is below benchmark
-- You want to verify that the important content is actually being seen
-- Users are reporting confusion or friction on a specific page
+- CTAs are present but few visitors click them
+- You want to check that the important content is actually being seen
+- Desktop and mobile perform differently and you need to know where
+- Users report confusion or friction on a specific page
 - You're auditing a page before a redesign or A/B test
-- Investigating whether traffic from a specific source behaves differently on-page
 
 ## Setup
 
@@ -32,136 +32,132 @@ The MCP auto-resolves the property for a single-property key (the common case). 
 ## Before You Start
 
 1. **Confirm the property** — With a multi-property key, run `list_properties` and confirm which property to analyze (single-property keys auto-resolve)
-2. **Identify the target page(s)** — Which URL(s) are in scope
-3. **Time range** — Default to last 30 days; shorter windows are noisier
-4. **Sample size check** — Pages below ~500 sessions in the window produce unreliable heatmaps
+2. **Identify the target page(s)** — Which paths are in scope, e.g. `/pricing`
+3. **Time range** — Use 30 days by default (`period: "30d"`). Use `90d` for a low-traffic page
+4. **Sample size check** — Read `scroll.visitors` first. Under about 500 visitors, treat every pattern as a hint and say so
 5. **Context** — Pull product/persona context if available so recommendations match the audience
 
 ## Core Workflow
 
 ### Step 1: Pull the Interaction Data
 
-For each target page, fetch what the API actually returns:
+Start with `get_heatmap` for each page:
 
-- **Element-level clicks** — clicks grouped by element `target` (and `secondary`), with `clicks`, `unique_sessions`, `most_recent`, a per-element `trend`, and a `utm_breakdown` (clicks + share by UTM source/medium/campaign). This is element-level, **not** an x/y coordinate map.
-- **Scroll proxy** — a single `avg_scroll_percent` for the page (one number, e.g. 23.7), plus `bounce_rate`, `page_views`, `unique_visitors`, `avg_session_length`. This is **not** a 25/50/75/100 depth distribution.
-- **Cross-page click comparison** — per-page `total_clicks`, `unique_sessions`, and `top_targets[]{target, clicks, share}`.
-- **Entry/exit friction** — entry and exit pages as a friction proxy.
+- **Input:** `page` (required), `period` (`24h`, `7d`, `30d` or `90d`; default `7d`), `device` (`desktop` or `mobile`), `limit` (1 to 50 elements, default 15), `timezone`.
+- **`clicks.topElements[]`** — the most-clicked elements: `selector`, `text`, `clicks`, `desktopClicks`, `mobileClicks`, and `sharePercent` (share of all clicks on the page).
+- **`clicks.byDevice`** — clicks and share for desktop and mobile.
+- **`clicks.unlabeled`** — clicks on areas that aren't interactive: text, images, empty space.
+- **`scroll.reach[]`** — the share of visitors who got to each depth, from 0 to 100% of the page.
+- **`scroll.biggestDrop`** — the band of the page where the most visitors stop.
+- **`scroll.averageScrollPercent`** and **`scroll.visitors`**.
 
-> Click **CTR is not a field** in the API — derive an engagement rate yourself as `clicks / unique_sessions` (or per-page `top_target.share`) when you need a CTR-like proxy.
+Read it with these limits in mind:
 
-Relevant Humblytics MCP tools (all take `start`, `end` as ISO-8601 and a `timezone` IANA name — there is no `?period=` shorthand; scroll depth lives in the page tools):
-- `get_clicks_details` (`page: "/path"`) — element/target-level clicks + UTM breakdown for one page
-- `get_clicks_breakdown` — cross-page top targets
-- `get_page_details` (`page: "/path"`) — `avg_scroll_percent` (scroll proxy) + `bounce_rate` for one page
-- `get_pages_breakdown` — page-level views/bounce across pages
-- `get_entry_exit_pages` — entry/exit friction proxy
+- `device` filters clicks only. Scroll depth always covers all devices.
+- Counts cover desktop screens 1366 to 2020px wide and mobile screens 320 to 400px wide, so totals can be lower than in the other click tools.
+- `scroll` can be `null` when there is no scroll data for the period. Say so instead of guessing.
+- A `selector` can be a tracking name, such as `nav-logo`, rather than working CSS. Check it against the page's HTML before you use it in a test.
 
-> **NOT available via Humblytics (needs a dedicated heatmap tool):** pixel-level click coordinate heatmaps, scroll-depth distribution (25/50/75/100%), rage-click detection, dead-zone maps, and per-device click segmentation. If the user needs any of these, tell them Humblytics does not return them and point to a purpose-built heatmap tool (Hotjar, Microsoft Clarity, etc.).
+Then add what the heatmap can't tell you. These tools take `start` and `end` (ISO-8601) and an optional `timezone`:
+
+- `get_page_details` (`page: "/path"`) — `page_views`, `unique_visitors`, `bounce_rate` (0.4 means 40%), `avg_session_length` (milliseconds), plus traffic source, device and country splits
+- `get_clicks_details` (`page: "/path"`) — clicks per target with `unique_sessions` and a traffic-source breakdown for each, and the page's `click_through_rate`
+- `get_clicks_breakdown` — top click targets on every page, for comparing pages
+- `get_entry_exit_pages` — where sessions start and end
 
 ### Step 2: The Three Diagnostic Questions
 
-Run each page through these three questions, using only data the API returns:
-
 **Q1 — Are visitors clicking what you *want* them to click?**
-- Primary CTA click share: is the CTA `target` a meaningful fraction of `total_clicks` (use its `share` from `get_clicks_breakdown` or `clicks` from `get_clicks_details`)?
-- Secondary CTA click share: proportional to its importance?
-- Which `target` dominates clicks, and is it a high-value action or a low-value/navigation element?
+- What share of clicks does the primary CTA get (`sharePercent`)? Which element gets the most, and is it a step forward or a way out?
+- Is the CTA's share different on desktop and mobile (`desktopClicks`, `mobileClicks`)? Compare each with that device's own total, because one device usually has far more traffic.
 
-**Q2 — Are visitors engaging deeply enough to *see* the important content?**
-- `avg_scroll_percent`: a low average (e.g. ~24%) suggests most visitors never reach below-fold content. This is a single average, **not** a depth distribution — do not claim "X% reached 50%".
-- Is the primary CTA likely above or below where that average scroll lands?
-- Cross-reference with `bounce_rate` from `get_page_details`.
+**Q2 — Do visitors get far enough to *see* the important content?**
+- Find roughly how far down the page the CTA, the proof and the price sit, then read `scroll.reach` at that depth. For example: *"Only 35% of visitors reach the middle of the page, and the first testimonial sits below it."*
+- Where is `scroll.biggestDrop`, and what is on the page there?
 
 **Q3 — Where is the friction?**
-- High `bounce_rate` / exit share (from `get_page_details` and `get_entry_exit_pages`) on a page that should convert = friction proxy.
-- Low scroll engagement on a long page where the CTA sits deep.
-- A CTA `target` that gets almost no clicks despite high page views = ignored CTA.
-
-> Frustration signals like rage clicks and clicks on non-interactive elements are **not** available from Humblytics — use the friction proxies above, and recommend a dedicated heatmap/session-replay tool if true rage-click detection is needed.
+- A high `clicks.unlabeled.sharePercent` suggests people expect something to be clickable that isn't. The tool doesn't say which spot, so look at the page for images, cards or underlined text that look like links.
+- A high `bounce_rate` on a page meant to convert.
+- A CTA that many visitors reach but few click: the problem is the copy, the offer or how it stands out, not its position.
 
 ### Step 3: Identify the Top 3 Issues
 
-Rank all issues by **expected conversion impact**:
+Rank issues by how many visitors they affect:
 
-1. **Blocker** — Primary CTA gets a negligible share of clicks, or low `avg_scroll_percent` suggests core content is rarely reached
-2. **Friction** — High `bounce_rate` / exit share on a page meant to convert; confusing affordances
-3. **Waste** — High click share on low-value elements (e.g., a `Link`/nav target dominating clicks instead of the CTA)
+1. **Blocker** — The primary CTA gets a negligible share of clicks, or most visitors stop scrolling before they reach it
+2. **Friction** — Clicks on things that aren't clickable, a high bounce rate, or one device lagging far behind the other
+3. **Waste** — Low-value elements, such as the logo or a menu link, take clicks from the CTA
 
-Always state the evidence: *"avg_scroll_percent on the homepage is 24% and bounce_rate is 0.89, while the signup CTA `hero-try-free` took only 1.2% of clicks."*
+Always state the evidence: *"25% of visitors reach the plan cards, and the Start free button gets 3% of clicks while the menu gets 20%."*
 
 ### Step 4: Generate Recommendations
 
 For each issue, provide:
 
-- **Specific change** — "Move CTA from below the pricing table to above the hero fold"
-- **Expected lift** — Estimate based on traffic volume and issue severity
-- **Implementation difficulty** — Copy change / layout change / redesign
-- **How to verify** — Which metric to watch; which follow-up A/B test validates the fix
+- **Specific change** — "Move the CTA from below the pricing table into the first screen"
+- **Why it should help** — the number behind it, plus a sourced lift range from `_shared/benchmarks/patterns.json` if one matches. A range is a guide from other companies' tests, not a forecast
+- **Difficulty** — Copy change / layout change / redesign
+- **How to check it** — The metric to watch, or the A/B test that would settle it
 
 ### Step 5: Output Format
 
-Write a clean report with:
-
 ```
 PAGE: [/path]
-DATE RANGE: [window]
-PAGE VIEWS / UNIQUE VISITORS: [page_views] / [unique_visitors]
+PERIOD: [24h / 7d / 30d / 90d]
+VISITORS: [scroll.visitors]    BOUNCE RATE: [N]%
 
 HEADLINE FINDING:
-[1 sentence capturing the biggest insight]
+[1 sentence with the biggest insight]
 
-CLICK PATTERN SUMMARY (from get_clicks_details + get_clicks_breakdown):
-- Primary CTA target + click share: [target] ([share]% of clicks)
-- Highest-click element: [target] ([share]% of clicks)
-- Total clicks / unique sessions: [total_clicks] / [unique_sessions]
-- Notable UTM skew (if any): [utm_source/medium] drives [share]% of a target's clicks
+CLICKS (get_heatmap):
+- Total: [N] (desktop [N]%, mobile [N]%)
+- Primary CTA: [text], [N]% of clicks (desktop [N], mobile [N])
+- Most-clicked element: [text], [N]% of clicks
+- Clicks on non-clickable areas: [N]%
 
-SCROLL ENGAGEMENT (from get_page_details — single average, not a distribution):
-- avg_scroll_percent: [N]%
-- Implication: [most visitors likely do / do not reach below-fold content]
+SCROLL (get_heatmap, all devices):
+- Average depth: [N]%
+- Reached 25% / 50% / 75%: [N]% / [N]% / [N]% (use the nearest depths returned)
+- Biggest drop: between [N]% and [N]% of the page, where [N]% of visitors stop
+- What sits there: [section]
 
-FRICTION PROXIES:
-- bounce_rate: [N]
-- Top exit pages (get_entry_exit_pages): [pages]
+TOP 3 RECOMMENDATIONS:
+1. [Change] | Evidence: [number] | Difficulty: [level]
+2. [Change] | Evidence: [number] | Difficulty: [level]
+3. [Change] | Evidence: [number] | Difficulty: [level]
 
-TOP 3 RECOMMENDATIONS (prioritized):
-1. [Change] — Expected impact: [X] — Difficulty: [level]
-2. [Change] — Expected impact: [X] — Difficulty: [level]
-3. [Change] — Expected impact: [X] — Difficulty: [level]
-
-SUGGESTED A/B TESTS:
-- [Test hypothesis with clear control vs variant]
+SUGGESTED A/B TEST:
+- [Page, element, control, variant, goal]
 ```
 
 ## Interpretation Cheatsheet
 
-Based only on Humblytics-available signals (element-level click shares, single `avg_scroll_percent`, `bounce_rate`/exit):
-
 | Pattern | Likely Cause | Action |
 |---------|--------------|--------|
-| A generic `Link`/nav `target` dominates clicks, CTA `target` near zero | CTA invisible, weak, or out-competed by navigation | Strengthen CTA prominence; reduce competing links |
-| Low `avg_scroll_percent` on a long page | Weak hook, above-fold doesn't earn attention | Rewrite headline or move proof/CTA above the fold |
-| CTA clicks concentrated on one variant | Other CTAs are invisible or redundant | Remove redundant CTAs; test single CTA variant |
-| High `bounce_rate` + low scroll on a convert-intent page | Above-fold fails to engage | Audit hero copy/offer; move value prop up |
-| Click share spread thinly across many targets | No clear visual hierarchy | Add hierarchy: emphasize primary action |
-| One UTM source's clicks skew heavily to a low-value target | Mismatched intent from that channel | Align landing experience to that source's intent |
-
-> Patterns that require pixel coordinates, rage-click detection, or per-device click maps (e.g. "rage clicks on image", "desktop clicks ≠ mobile clicks") are **not** diagnosable from Humblytics — use a dedicated heatmap tool.
+| Menu or logo takes more clicks than the CTA | CTA is weak or out-competed | Make the CTA stand out; cut competing links |
+| Biggest drop is in the first 10 to 20% of the page | The first screen doesn't earn the scroll | Rewrite the headline; bring proof or the CTA up |
+| CTA sits below the depth most visitors reach | Position | Move it up, or repeat it higher on the page |
+| Most visitors reach the CTA, few click it | Copy, offer or contrast | Test the CTA copy or the offer |
+| High share of clicks on non-clickable areas | Something looks like a link and isn't | Make it a link, or make it look plain |
+| CTA does well on desktop, poorly on mobile | Mobile layout, size or position | Fix the mobile layout first, then test |
+| Clicks spread thinly across many elements | No clear next step | Choose one primary action |
+| One traffic source clicks the wrong things (`get_clicks_details`) | The page doesn't match what that source promised | Match the page to the ad or link |
 
 ## Related Skills
 
 - `cro-optimizer` — Combines heatmap findings with funnel data for holistic CRO
 - `page-cro` — Full 10-point page audit; heatmap analysis is one dimension
-- `ab-test-generator` — Takes heatmap recommendations and launches them as tests
+- `ab-test-generator` — Turns heatmap recommendations into draft tests for you to approve
 
 ## Shared Frameworks (REQUIRED reading)
 
+> Name the source next to every number you quote from these files. Lift ranges come from other companies' tests: use them as a guide, never as a forecast for this page. If the `_shared` files aren't available, for example because this skill was installed on its own, say so and carry on without quoting benchmark numbers.
+
 Heatmap interpretation is highly context-dependent. The shared primitives in `skills/_shared/` keep recommendations grounded.
 
-- **`_shared/frameworks/preflight-checklist.md`** — confirm minimum 500 sessions per page-period combo before drawing conclusions. Heatmap patterns on smaller samples are noise.
+- **`_shared/frameworks/preflight-checklist.md`** — confirm minimum 500 sessions per page-period combo before drawing conclusions. On smaller samples, report patterns as hints.
 - **`_shared/frameworks/anti-patterns.md`** — heatmap-relevant counter-evidence:
   - **Mobile hamburger menu**: NN/g says it hurts discoverability on task-oriented SaaS (Spotify hamburger → bottom-tab = +30% menu interactions). **BUT** Amazon's hamburger beat dropdown for browse-heavy ecom. Site_type is load-bearing — don't recommend bottom-tab universally.
-  - **Mobile exit-intent**: architecturally broken (no cursor → no mouseleave event). If heatmap shows users leaving on mobile, the answer is not an exit modal.
-  - **Progress-bar velocity**: NIH RCT shows slow-to-fast progress bars nearly double form abandonment. If your heatmap shows form-step drop-off, audit progress bar acceleration before redesigning fields.
-- **`_shared/benchmarks/patterns.json`** — when heatmap data confirms a problem (e.g., low scroll past 30%, CTA clicks dominated by a single variant), match to a `pattern_id` and quote the evidence-backed lift range for the fix. Most relevant categories: `cta`, `navigation`, `above_fold`.
+  - **Mobile exit-intent**: architecturally broken (no cursor → no mouseleave event). If visitors leave on mobile, the answer is not an exit modal.
+  - **Progress-bar velocity**: NIH RCT shows slow-to-fast progress bars nearly double form abandonment. If a funnel shows drop-off between form steps, check how the progress bar moves before redesigning fields.
+- **`_shared/benchmarks/patterns.json`** — when heatmap data confirms a problem (e.g., few visitors scroll past 30%, or one CTA takes nearly all the clicks), match to a `pattern_id` and quote the evidence-backed lift range for the fix. Most relevant categories: `cta`, `navigation`, `above_fold`.

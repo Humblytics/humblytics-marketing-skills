@@ -140,7 +140,7 @@ For any launch or channel, define:
 
 ### Growth Model Template
 
-> Note: MRR/revenue/CAC/LTV come from a billing source (Stripe/ChartMogul), not Humblytics — Humblytics returns revenue=0 unless a revenue connector is attached.
+> Note: MRR/revenue/CAC/LTV come from a billing source (Stripe/ChartMogul), not Humblytics — Humblytics adds revenue by ad campaign when a source such as Stripe is connected, and returns `null` when none is.
 
 Build a simple growth model:
 
@@ -163,19 +163,19 @@ Identify the **single biggest lever** — which metric, if improved by 20%, woul
 
 ## Channel Selection Framework
 
-### For B2B SaaS (< $100/mo)
+### For B2B SaaS (< \$100/mo)
 
 **Primary**: Content SEO, Product-led growth, Community
 **Secondary**: Paid search (branded + competitor), LinkedIn organic
 **Tertiary**: Partnerships, integrations marketplace, AppSumo (for launch)
 
-### For B2B SaaS ($100-500/mo)
+### For B2B SaaS (\$100-500/mo)
 
 **Primary**: Content SEO, Outbound email, LinkedIn
 **Secondary**: Paid search, Webinars, Partnerships
 **Tertiary**: Events, PR, ABM
 
-### For B2B SaaS ($500+/mo)
+### For B2B SaaS (\$500+/mo)
 
 **Primary**: Outbound sales, ABM, Events
 **Secondary**: Content SEO, Partnerships, Webinars

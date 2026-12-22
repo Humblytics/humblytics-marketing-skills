@@ -2,8 +2,6 @@
 
 Before producing findings, every CRO-style skill should verify a short list of context items. Missing any of these in silence is the #1 cause of generic, low-confidence recommendations.
 
-Cross-cutting standard adopted from the agent runtime's `STANDARD_PREFLIGHT`.
-
 ---
 
 ## The 5 required items
@@ -14,7 +12,7 @@ Cross-cutting standard adopted from the agent runtime's `STANDARD_PREFLIGHT`.
    - For copy/ad skills: where the copy will live and against what audience
 
 2. **Time range and traffic volume in scope**
-   - Default to last 7 days, but confirm — short campaigns, recent launches, and seasonal businesses warrant different windows
+   - Default to the last 30 days, but confirm — short campaigns, recent launches, and seasonal businesses warrant different windows
    - Get rough monthly traffic at the affected page/step — this gates whether a test is even *powerable* (see preflight item 5)
 
 3. **Primary conversion goal**

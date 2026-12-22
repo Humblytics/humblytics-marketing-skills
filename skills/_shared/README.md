@@ -4,14 +4,14 @@ Reference material that more than one skill in this repo relies on. Importing sk
 
 ## `benchmarks/`
 
-- `patterns.json` — 54 curated CRO patterns with cited lift ranges, prerequisites, anti-patterns, and source URLs. Mirrored from `humblytics-backend/services/benchmarks/patterns.json` (the chat agent's runtime evidence library). Use when you need defensible numbers behind a recommendation.
-- `baselines.json` — 29 vertical-stage-metric percentile baselines (p25/p50/p75). Use to frame a user's current value as "below p25 = lots of headroom" / "above p75 = marginal gains left".
+- `patterns.json` — 54 curated CRO patterns with cited lift ranges, prerequisites, anti-patterns, and source URLs. Mirrored from `humblytics-backend/services/benchmarks/patterns.json` . Use when you need defensible numbers behind a recommendation.
+- `baselines.json` — 29 vertical-stage-metric baselines. Every row has a median (p50) or a set value; only some have p25 and p75. Use them to say where a user's current value sits, and quote the row's `source`.
 
 Every pattern entry follows the shape:
 ```json
 {
   "pattern_id": "snake_case_id",
-  "category": "social_proof" | "trust" | "urgency" | "form" | "pricing" | "cta" | "headline" | "navigation" | "above_fold",
+  "category": "social_proof" | "trust_signal" | "urgency" | "form" | "pricing" | "cta" | "headline" | "navigation" | "above_fold",
   "description": "...",
   "applies_to": ["pricing","landing","checkout","signup","product"],
   "evidence": [
@@ -32,7 +32,7 @@ Stable, cross-skill reference modules. Each file is short and self-contained —
 - `base-rate-priors.md` — Realistic priors on win rate, lift magnitude, and test reach. Stops skills from anchoring on best-case outliers.
 - `ice-confidence-rubric.md` — How to anchor ICE.Confidence on evidence quality so scores don't drift to vibes.
 - `largest-leak-first.md` — Absolute vs relative drop-off math. Ranks fixes by people-lost, not percentage.
-- `percentile-framing.md` — How to report "your X is at p35" instead of raw decimals. Sets realistic improvement expectations.
+- `percentile-framing.md` — How to report a number against a sourced benchmark instead of on its own. Sets realistic improvement expectations.
 - `preflight-checklist.md` — Five context items every CRO-style skill should verify before producing findings.
 
 ## Provenance

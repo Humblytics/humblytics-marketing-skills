@@ -41,7 +41,7 @@ Gather context before writing a single email:
 
 | # | Send | Subject | Purpose |
 |---|------|---------|---------|
-| 1 | Immediately | "Welcome to [Product] — your first win awaits" | Confirm signup, one action to take |
+| 1 | Immediately | "Your first step with [Product]" | Confirm signup, one action to take |
 | 2 | +1 day | "The 60-second setup you skipped" | Re-prompt setup if incomplete |
 | 3 | +3 days | "This is where most people get stuck" | Address common friction |
 | 4 | +5 days | "A customer used [Product] to [result]" | Social proof + case study |
@@ -111,14 +111,14 @@ P.S.
 Use these seven patterns. Rotate to avoid predictability.
 
 1. **Question**: "Why didn't this work for you?"
-2. **Curiosity gap**: "The one mistake costing you 40% revenue"
+2. **Curiosity gap**: "The one mistake costing you checkouts"
 3. **Number/list**: "3 things to do before your trial ends"
 4. **Personal**: "Can I send you this?"
 5. **News**: "New: [feature] — here's why it matters"
 6. **Urgency**: "48 hours left on your [X]"
 7. **Benefit**: "How to [outcome] in [timeframe]"
 
-**Test ruthlessly.** Every sequence should A/B test subject lines between email 1 and email 2 to learn audience preference.
+**Test ruthlessly.** A/B test subject lines within one email: send two versions of the same email to random halves of the list. Comparing email 1 with email 2 is not a test, because the timing and the readers differ.
 
 ## Branching Logic
 
@@ -158,11 +158,11 @@ CTA: [link text → destination]
 
 A/B TEST RECOMMENDATIONS:
 - [Element to test, e.g. subject line email 1]
-- [Expected lift]
+- [What you expect to learn, and which number decides it]
 
 PERFORMANCE BENCHMARKS:
 - Pull expected open/CTR/conversion from your ESP — Humblytics does not expose email metrics; do not guess.
-- Expected open rate: [%]
+- Expected open rate: [%] (from your past sends. Mail apps that load images automatically inflate opens, so judge by clicks)
 - Expected CTR: [%]
 - Expected conversion rate: [%]
 - Watch for: [metric that indicates sequence health]

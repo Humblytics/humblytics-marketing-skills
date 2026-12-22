@@ -93,7 +93,7 @@ The workhorse framework for any length of copy.
 3. **Solve**: Present your product as the path to relief.
 
 Example:
-> You're spending $5,000/month on ads but have no idea which ones actually drive revenue. (Problem)
+> You're spending \$5,000/month on ads but have no idea which ones actually drive revenue. (Problem)
 >
 > Every day without attribution data, you're guessing — pouring money into campaigns that might be doing nothing while starving the ones that work. (Agitate)
 >
@@ -133,7 +133,7 @@ For concise, persuasive blocks:
 - How to [desired outcome] without [objection]: "How to double conversions without redesigning your site"
 - [Number] ways to [desired outcome]: "7 ways to reduce cart abandonment today"
 - The [adjective] way to [desired outcome]: "The fastest way to find your biggest conversion leak"
-- Why [common belief] is [wrong/costing you]: "Why your pricing page is costing you 40% of signups"
+- Why [common belief] is [wrong/costing you]: "Why your pricing page is costing you signups"
 - [Desired outcome] in [timeframe]: "Set up A/B testing in 5 minutes"
 
 **Headline quality checklist:**
@@ -194,9 +194,9 @@ FINAL CTA
 **Subject line formulas:**
 - Question: "Are you tracking the right metrics?"
 - Number: "3 conversion leaks hiding in your funnel"
-- Curiosity: "The page element that kills 40% of signups"
+- Curiosity: "The page element most visitors never see"
 - Personal: "Quick question about your analytics setup"
-- Benefit: "Double your landing page conversion rate"
+- Benefit: "Get more signups from the traffic you already have"
 
 **Email body structure:**
 1. Hook (first line must earn the second line)
@@ -265,10 +265,12 @@ Always deliver copy that is ready to use — not outlines, not suggestions, but 
 
 ## Shared Frameworks (REQUIRED reading)
 
+> Name the source next to every number you quote from these files. Lift ranges come from other companies' tests: use them as a guide, never as a forecast for this page. If the `_shared` files aren't available, for example because this skill was installed on its own, say so and carry on without quoting benchmark numbers.
+
 Copy work is the area where canon advice backfires most often. Read these before producing variants.
 
 - **`_shared/frameworks/anti-patterns.md`** — read in full. Copy-specific highlights:
-  - **"Free" in CTA copy is context-dependent**. Unbounce platform-wide data: CTAs *without* "free" outperform CTAs *with* "free" by **−16.8%** (10.79% vs 9.24%). CXL email test: no-"free" got +17%. The famous Corcentric +99% from "Free Demo" is the outlier, not the rule. For enterprise/sophisticated buyers, "free" signals low-stakes / hobbyist product.
+  - **"Free" in CTA copy is context-dependent**. Unbounce platform-wide data: CTAs *without* "free" converted **16.8% better** than CTAs *with* it (10.79% vs 9.24%). CXL email test: no-"free" got +17%. The famous Corcentric +99% from "Free Demo" is the outlier, not the rule. For enterprise/sophisticated buyers, "free" signals low-stakes / hobbyist product.
   - **Generic testimonials hurt trust**. Stock photos with names like "John, CEO", anonymized "satisfied customer" framing, polished "absolutely perfect" quotes — all underperform vs no testimonial. Use real names + photos + companies + specific quantified results.
   - **Customer logos LOST in most DoWhatWorks A/B tests** unless audience-segment-matched. Don't recommend a logo strip as default trust signal.
 - **`_shared/frameworks/base-rate-priors.md`** — **only ~31% of headline rewrites beat control** (73-test study). When recommending a headline rewrite, frame as "roughly 1-in-3 chance of beating control with meaningful effect" — anchor on the base rate, not on the +104% best-case outliers in case studies. Most "headline wins" in published cases are confounded with value-prop, layout, and supporting-copy changes.

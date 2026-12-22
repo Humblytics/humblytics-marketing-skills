@@ -41,14 +41,14 @@ This usually changes the priority order. Common reshuffles:
 
 In every funnel-style analysis (`funnel-reporter`, `cro-optimizer`, `heatmap-analyst`):
 
-1. Pull the per-step counts via `getAnalytics` / `runFunnel` / equivalent
-2. Compute `absolute_loss_per_step = step_in_count - step_out_count`
+1. Pull the per-step counts with `query_funnel`. `drop_off_count` is already the number of sessions lost at each step
+2. If you only have page counts, compute `absolute_loss_per_step = step_in_count - step_out_count`
 3. Identify the step with `max(absolute_loss)` — call it out as the **primary opportunity**
 4. ONLY THEN sort the other steps by `relative_drop_pct` for the secondary list
 
 In reports, phrase it as:
 
-> Your largest absolute leak is **/pricing → /signup**: 1,240 of 1,800 visitors don't proceed (68.9% drop). The /signup → /paid step has a higher percentage drop (84%) but only affects 47 of 56 visitors — fixing it is worth 17× less revenue.
+> Your largest absolute leak is **/pricing → /signup**: 1,240 of 1,800 visitors don't proceed (68.9% drop). The /signup → /paid step has a higher percentage drop (84%), but that is 470 of 560 visitors, so it loses fewer than half as many people.
 
 ---
 

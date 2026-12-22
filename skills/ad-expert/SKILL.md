@@ -42,7 +42,7 @@ Plan, create, and optimize paid advertising campaigns across all major platforms
 **Audience size:** 3B+ monthly active users
 **Strengths:** Visual storytelling, lookalike audiences, retargeting pixel, broad targeting with AI optimization
 **Ad formats:** Single image, carousel, video, Stories, Reels, collection, lead forms
-**Typical CPM:** $5-15 (varies by audience and objective)
+**Typical CPM:** \$5-15 (varies by audience and objective)
 
 **Campaign structure:**
 ```
@@ -100,7 +100,7 @@ Campaign (budget + settings)
 **Best for:** B2B, enterprise SaaS, recruiting, professional services, high-ticket offers
 **Strengths:** Professional targeting (job title, company, industry, seniority)
 **Ad formats:** Single image, carousel, video, text ads, message ads, document ads, lead gen forms
-**Typical CPM:** $30-80 (expensive but highly targeted)
+**Typical CPM:** \$30-80 (expensive but highly targeted)
 
 **Best practices:**
 - Use job title + company size for targeting
@@ -108,7 +108,7 @@ Campaign (budget + settings)
 - Document ads (PDF carousels) get strong engagement
 - Thought leadership content outperforms hard sells
 - Retarget website visitors and video viewers
-- Minimum budget: $50/day per campaign
+- Minimum budget: \$50/day per campaign
 
 ### YouTube Ads
 
@@ -142,7 +142,7 @@ The MCP is **read-only for ads** — it never pauses campaigns or changes budget
 - `list_meta_connections` — list connections
 - `get_meta_connection_status(id)` — connection health + token expiry
 - `list_meta_campaigns(id)` — campaigns for a connection
-- `list_meta_account_campaigns(id, accountId, since, until)` (dates `YYYY-MM-DD`) — campaigns with performance metrics for an ad account
+- `list_meta_account_campaigns(id, accountId)` (optional `since` and `until`, `YYYY-MM-DD`) — campaigns with performance metrics for an ad account
 - `get_meta_daily_insights(id, accountId, since, until)` (dates `YYYY-MM-DD`) — daily spend, impressions, clicks per campaign
 - `list_meta_campaign_ads(id, campaignId)` — ads within a campaign (creative + destination URL)
 - `get_meta_ad_creative(id, adId)` — full creative metadata for one ad
@@ -155,12 +155,12 @@ The MCP is **read-only for ads** — it never pauses campaigns or changes budget
 
 **Full-funnel attribution:**
 
-- `get_ads_attribution(startDate, endDate)` (dates `YYYY-MM-DD`) — per-campaign `spend`, `impressions`, `clicks`, `sessions` (these are real, sourced from the ad platforms). `revenue`, `revenue_conversions`, `trial_count`, and `roas` are **only populated if a revenue connector (Stripe / ChartMogul) is attached** to the property — otherwise they return `0`/`null`. Do not present revenue as "joined across Meta + Google + Stripe" by default; for true revenue/ROAS, route to the billing source (Stripe / ChartMogul) rather than treating these fields as guaranteed.
+- `get_ads_attribution(startDate, endDate)` (dates `YYYY-MM-DD`) — per-campaign `spend`, `impressions`, `clicks`, `sessions`. With a revenue source connected, such as Stripe, it also returns `revenue`, `trial_count` and `roas`. Read `data_availability` first: `null` means the number isn't available, `0` means the source is connected and nothing matched.
 
 For landing-page performance behind the ads, read `get_pages_breakdown` / `get_page_details` (the pages a campaign drives traffic to) and `get_traffic_breakdown` (channel/source mix) from the same MCP.
 
 When inspecting an underperforming campaign:
-1. Call `get_ads_attribution` to confirm the campaign is actually spending (`spend > 0`) but not driving sessions/conversions (vs. a UTM tagging issue). **Do not** diagnose "spending without revenue" off the `revenue`/`roas` fields unless a revenue connector is attached — on a property with no Stripe/ChartMogul connector those fields are structurally `0` for every campaign, so a zero-revenue reading is meaningless, not a red flag. Use `clicks`/`sessions`/`ad_conversions` (and the billing source for actual revenue) to judge performance.
+1. Call `get_ads_attribution` to confirm the campaign is actually spending (`spend > 0`) but not driving sessions/conversions (vs. a UTM tagging issue). Only call it "spending without revenue" when `data_availability.revenue.status` is `available` and `revenue` is `0`. If `revenue` is `null`, judge the campaign on `clicks`, `sessions` and `ad_conversions`, and say revenue isn't connected.
 2. List the campaign's ads via `list_meta_campaign_ads(id, campaignId)`.
 3. Pull the worst-performing ad's full creative via `get_meta_ad_creative(id, adId)`.
 4. Diagnose: destination URL mismatch, weak hook in the first 1–2 seconds (video), generic stock imagery, copy that doesn't match landing-page promise.
@@ -224,11 +224,11 @@ For a new campaign with no historical data:
 1. **Start with one platform** — Don't spread thin
 2. **Allocate 70% to proven, 20% to testing, 10% to experiments**
 3. **Minimum viable budget per platform:**
-   - Meta: $20/day per ad set
-   - Google Search: $30/day per campaign
-   - TikTok: $20/day per ad group
-   - LinkedIn: $50/day per campaign
-   - YouTube: $30/day per campaign
+   - Meta: \$20/day per ad set
+   - Google Search: \$30/day per campaign
+   - TikTok: \$20/day per ad group
+   - LinkedIn: \$50/day per campaign
+   - YouTube: \$30/day per campaign
 4. **Test for 7-14 days** before making optimization decisions
 5. **Scale winners by 20% every 3-5 days** (not more, to avoid audience fatigue)
 
@@ -253,11 +253,13 @@ When creating an ad campaign, deliver:
 
 ## Shared Frameworks (REQUIRED reading)
 
+> Name the source next to every number you quote from these files. Lift ranges come from other companies' tests: use them as a guide, never as a forecast for this page. If the `_shared` files aren't available, for example because this skill was installed on its own, say so and carry on without quoting benchmark numbers.
+
 Ad copy and landing-page coordination is where canon advice ("add urgency!", "use 'free'!") backfires loudest in B2B contexts. Read these before writing campaigns.
 
 - **`_shared/frameworks/anti-patterns.md`** — paid-media-specific counter-evidence:
   - **Manufactured urgency**: detected fake urgency reduces customer LTV by 15–40%. A +20% short-term CVR lift can be net-negative on a CLTV basis. **B2B SaaS pricing-page countdowns frequently backfire** — buying committees read them as vendor desperation. FTC scrutiny is increasing on perpetual-reset timers.
-  - **"Free" in CTA copy**: Unbounce platform-wide data shows CTAs without "free" outperform CTAs with "free" by -16.8%. Counters the older Corcentric +99% myth. For B2B / enterprise, "free" can signal low-stakes / hobbyist product.
+  - **"Free" in CTA copy**: Unbounce platform-wide data shows CTAs without "free" converted 16.8% better than CTAs with it (10.79% vs 9.24%). Counters the older Corcentric +99% myth. For B2B / enterprise, "free" can signal low-stakes / hobbyist product.
   - **Customer logos**: high-variance. Docsend's +260% from enterprise→enterprise is the outlier; DoWhatWorks aggregate shows logos LOST in most A/B tests. Verify segment-match before using as a creative element.
 - **`_shared/frameworks/base-rate-priors.md`** — ad copy A/B tests have similar 25–35% win rates. When pitching creative variants, frame expected outcomes as "1-in-3 chance of beating control" not "this will lift ROAS 40%."
 - **`_shared/frameworks/preflight-checklist.md`** — confirm vertical, deal size, and audience awareness level before recommending copy formulas. Schwartz's 5 stages of awareness apply: cold traffic needs different ad copy than retargeted bottom-funnel prospects.

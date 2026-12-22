@@ -26,7 +26,7 @@ Perform deep conversion audits on individual pages — landing pages, homepages,
 1. **Get the page URL or content** — Either a live URL, screenshot, or the page code/copy
 2. **Understand the page goal** — What is the single most important action a visitor should take?
 3. **Know the audience** — Who lands on this page? What brought them here?
-4. **Current performance** — If available, get conversion rate, bounce rate, time on page, scroll depth from Humblytics
+4. **Current performance** — If available, get the numbers from Humblytics: `get_page_details` for bounce rate, time on page and traffic source, `get_heatmap` for what visitors click and how far they scroll
 5. **Traffic sources** — Where does traffic come from? This affects messaging expectations.
 6. **Look for context** — Check project docs for brand, product, and competitive positioning
 
@@ -96,7 +96,7 @@ Match CTA friction to audience awareness level.
 **Social proof hierarchy (most to least persuasive):**
 1. Case studies with specific ROI numbers
 2. Named testimonials with photos from recognizable companies
-3. Aggregate metrics ("10,000+ teams use Humblytics")
+3. Aggregate metrics ("[number] teams use [Product]", with a real, current number)
 4. Star ratings and review counts
 5. Logo walls
 6. Generic unnamed testimonials
@@ -223,12 +223,14 @@ For each finding, include:
 
 ## Shared Frameworks (REQUIRED reading)
 
+> Name the source next to every number you quote from these files. Lift ranges come from other companies' tests: use them as a guide, never as a forecast for this page. If the `_shared` files aren't available, for example because this skill was installed on its own, say so and carry on without quoting benchmark numbers.
+
 Before recommending changes to a page, anchor against the shared primitives in `skills/_shared/`.
 
 - **`_shared/frameworks/preflight-checklist.md`** — verify URL, time range, conversion goal, vertical, and audience awareness level before producing findings. Generic page audits without preflight context produce generic recommendations.
 - **`_shared/frameworks/anti-patterns.md`** — critical for page audits. Read BEFORE recommending the canonical "best practice" version of any element:
   - **Customer logos**: LOST in most DoWhatWorks A/B tests when prerequisites unmet (segment match, brand recognition)
-  - **Hero video**: net-negative on mobile due to 1s = -7% / 3s = -20% load penalty (Device Magic image-slider beat video by +35%)
+  - **Hero video**: often net-negative on mobile, where slower loading costs 7 to 20% of conversions (Device Magic image-slider beat video by +35%)
   - **Trust badges**: Baymard's homemade padlock outperformed branded SSL seals — brand recognition drives lift, not certification
   - **Generic testimonials** (stock photos, anonymized "satisfied customer") actively hurt trust
   - **"Free" in CTA copy**: Unbounce platform-wide null/negative — context-dependent

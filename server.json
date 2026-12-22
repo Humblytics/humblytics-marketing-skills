@@ -14,7 +14,7 @@
     "type": "header",
     "header": "Authorization",
     "format": "Bearer {api_key}",
-    "instructions": "Sign up at https://humblytics.com and get your API key from Dashboard → Utilities → API."
+    "instructions": "Sign up at https://humblytics.com and create an API key on the Agents page, under API keys."
   },
   "categories": ["analytics", "testing", "marketing"],
   "repository": "https://github.com/Humblytics/humblytics-marketing-skills"

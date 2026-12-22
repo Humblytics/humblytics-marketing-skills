@@ -6,7 +6,7 @@ Give Claude, Cursor and other AI agents access to your live website analytics an
 
 ## Prerequisites
 
-You need a [Humblytics](https://humblytics.com) account on the Plus plan or higher. Once signed up, grab your API key from **Dashboard → Utilities → API**.
+You need a [Humblytics](https://humblytics.com) account. It is free to start: 5,000 data points and one site, no card. Create an API key in the app on the **Agents** page, under **API keys**.
 
 ## Connect in 30 seconds
 
@@ -62,10 +62,10 @@ Auth header:   Authorization: Bearer <your-api-key>
 
 ## What your agent can do
 
-Once connected, your agent has 37 tools covering everything in the Humblytics API:
+Once connected, your agent has tools for:
 
 ### Analytics
-Fetch traffic summaries, trends, realtime visitors, page breakdowns, click maps, form analytics, entry/exit pages, and multi-property aggregations.
+Fetch traffic summaries, trends, realtime visitors, page breakdowns, heatmap data (clicks per element and scroll depth, desktop and mobile), form analytics, entry/exit pages, and multi-property aggregations.
 
 ### Funnels
 Query any funnel, get Sankey visualisations, fetch AI-generated funnel suggestions, and manage saved funnels.
@@ -73,10 +73,10 @@ Query any funnel, get Sankey visualisations, fetch AI-generated funnel suggestio
 ### A/B testing
 Get experiment recommendations, create and manage split tests, retrieve results.
 
-> `create_split_test` activates immediately — your agent will present recommendations before creating anything.
+> `create_split_test` saves a draft. No visitor sees the test until you approve it: `activate_split_test` shows you every change and asks first.
 
 ### Ads attribution
-Pull full-funnel revenue attribution connecting Meta/Google ad spend to Stripe conversions.
+Connect Meta and Google ad spend to visits, trials and revenue by campaign. Revenue needs a source such as Stripe connected in Humblytics.
 
 ### Ads connections (read-only)
 Access Google Ads and Meta campaign metadata, daily insights, ad creative, and campaign performance — through Humblytics' managed connectors. No Meta App Review or Google developer token required.
@@ -138,9 +138,9 @@ The `skills/` directory contains the same 12 skills as plain markdown files foll
 | Skill | Description |
 |-------|-------------|
 | [cro-optimizer](skills/cro-optimizer/SKILL.md) | Conversion rate optimization using live Humblytics analytics data |
-| [ab-test-generator](skills/ab-test-generator/SKILL.md) | Generate and launch A/B tests from analytics and heatmap data |
-| [heatmap-analyst](skills/heatmap-analyst/SKILL.md) | Click, scroll, and rage-click heatmap analysis with UX friction recommendations |
-| [revenue-attributor](skills/revenue-attributor/SKILL.md) | Connect Meta/Google ad spend to Stripe revenue — ROAS rankings and reallocation |
+| [ab-test-generator](skills/ab-test-generator/SKILL.md) | Draft A/B tests from analytics and heatmap data, then launch them once you approve |
+| [heatmap-analyst](skills/heatmap-analyst/SKILL.md) | Where visitors click and how far they scroll, on desktop and mobile, turned into ranked fixes |
+| [revenue-attributor](skills/revenue-attributor/SKILL.md) | Connect Meta and Google ad spend to revenue: ROAS rankings and budget moves |
 | [funnel-reporter](skills/funnel-reporter/SKILL.md) | End-to-end SaaS funnel reporting from Humblytics data |
 
 ### Marketing & content skills

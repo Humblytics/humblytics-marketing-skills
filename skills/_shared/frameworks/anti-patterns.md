@@ -31,7 +31,7 @@ Full evidence lives in `_shared/benchmarks/patterns.json`. This file is the huma
 **Common advice:** Use "Free Trial" / "Free Demo" / "Get it Free" — the word "free" universally lifts CTAs.
 
 **Counter-evidence:**
-- **Unbounce platform-wide** (~thousands of pages): CTAs *without* "free" outperform CTAs *with* "free" by **−16.8%** (10.79% vs 9.24% CVR).
+- **Unbounce platform-wide** (~thousands of pages): CTAs *without* "free" converted **16.8% better** than CTAs *with* it (10.79% vs 9.24% CVR).
 - **CXL email test**: no-"free" version got **+17% CTR** vs the "free" version.
 - The famous Corcentric +99.42% from "Free Demo" is the outlier, not the rule. Context-dependent.
 
@@ -52,7 +52,7 @@ Full evidence lives in `_shared/benchmarks/patterns.json`. This file is the huma
 - **Device Magic SaaS**: image slider **beat the hero-video variant by +35%** on signup CVR and +31% on downstream conversions.
 - **CXL e-com case**: static beat video 3.92% vs 0.85% lift.
 - **Baymard**: **59% of users skip product videos entirely.**
-- **Mobile load-time math**: 1s delay = -7% CVR; 3s = -20%. Hero video must overcome ~15-20% baseline CVR loss before netting positive.
+- **Mobile load-time math**: a one to three second delay costs 7% to 20% of conversions, depending on the source. Hero video must overcome ~15-20% baseline CVR loss before netting positive.
 
 **Prerequisites for hero video to lift:**
 1. Desktop-dominant traffic (mobile is the kill zone)
@@ -129,7 +129,7 @@ Full evidence lives in `_shared/benchmarks/patterns.json`. This file is the huma
 - Constant-speed bars produce zero lift over no feedback at all (14.4% vs 12.7%).
 - **Velocity design beats truthfulness or placement** as the dominant variable.
 
-**Prerequisite:** Progress bar must accelerate visibly — early progress should feel fast, with the bar slowing as it approaches 100%. This matches the perceived-effort curve.
+**Prerequisite:** Early progress should feel fast, with the bar slowing as it approaches 100% (fast-to-slow). This matches the perceived-effort curve.
 
 **Anti-pattern:** Progress bar that starts at 5% after the first field and stalls. Worse than no bar.
 

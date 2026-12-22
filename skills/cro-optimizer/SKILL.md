@@ -10,7 +10,7 @@ metadata:
 
 ## Purpose
 
-Analyze conversion funnels using live Humblytics analytics (via the Humblytics MCP), identify the highest-impact drop-off points, and generate prioritized A/B test hypotheses with expected conversion-rate / volume impact. This skill turns raw analytics into a ranked optimization roadmap.
+Analyze conversion funnels using live Humblytics analytics (via the Humblytics MCP), identify the highest-impact drop-off points, and generate prioritized A/B test hypotheses with the evidence behind each. This skill turns raw analytics into a ranked optimization roadmap.
 
 ## When to Use
 
@@ -41,24 +41,27 @@ Live data comes from the **Humblytics MCP** (server `humblytics`). Connect it on
 
 ### Step 1: Pull Funnel Data
 
-Live data comes from the Humblytics MCP — the relevant tools here are `get_pages_breakdown`, `get_page_details`, `query_funnel`, `get_funnel_sankey`, `get_forms_breakdown`, and `get_clicks_details`. Retrieve:
+Live data comes from the Humblytics MCP — the relevant tools here are `get_pages_breakdown`, `get_page_details`, `query_funnel`, `get_funnel_sankey`, `get_forms_breakdown`, `get_heatmap`, and `get_clicks_details`. Retrieve:
 
 - **Page views and sessions** for each step in the funnel
 - **Event data** for key conversion actions (signups, clicks, form submissions)
 - **Device and source breakdowns** to identify segment-specific issues
-- **Scroll depth via `get_page_details`** and **click density via `get_clicks_details`** (there is no heatmap tool) for high-traffic pages
+- **Clicks and scroll depth** for high-traffic pages, via `get_heatmap`
 
-The analytics tools take `start`, `end` (ISO-8601), and `timezone`:
+The analytics tools take `start` and `end` (ISO-8601), and an optional `timezone`. `get_heatmap` takes a `period` instead:
 
 - `get_pages_breakdown` — Page-level traffic across the site
-- `get_page_details` (`page: "/path"`) — Single-page deep dive (UTM, device, country breakdowns, scroll depth)
-- `query_funnel` (`steps: [{ page: "/" }, ...]`) — Funnel step data. Optional: `mode: "unbounded" | "sequential"`, `breakdownBy`
-- `get_funnel_sankey` (same `steps`) — Sankey path diagram for the same funnel
-
-> **Fallback when funnels are down.** `query_funnel` and `get_funnel_sankey` can return HTTP 500. If they fail, approximate the funnel from the tools that do work: pull per-step page volume from `get_pages_breakdown` (and `get_funnel_suggestions` with `page: "/path"` for the ranked next-page sequence), and pull conversion-event volume for the final step(s) from `get_forms_breakdown`. Compute step-to-step conversion / drop-off from these `unique_sessions` (pages) and submission counts (forms). Note in your output that the funnel is an approximation from page + form breakdowns because the native funnel tool was unavailable.
-- `get_forms_breakdown` and `get_forms_details` (`page: "/path"`) — Form/conversion event data (there is no generic `events` tool)
-- `get_clicks_details` (`page: "/path"`) — Click heatmap data for a specific page (no heatmap tool exists; click data is the closest analogue)
+- `get_page_details` (`page: "/path"`) — Traffic, bounce rate and average scroll for one page, split by UTM, device and country
+- `query_funnel` (`steps: [{ page: "/" }, ...]`) — Funnel step data. Pass `mode: "sequential"` when order matters, or `"unbounded"` when it doesn't. Each step returns `total_sessions`, `drop_off_count`, `drop_off_rate` (share lost before the next step) and `conversion_rate`, which is measured from the **first** step, not the previous one. Step-to-step conversion is `1 - drop_off_rate` of the step before
+- `get_funnel_sankey` (same `steps`) — The paths between the same steps. Use it for the shape, and take the numbers from `query_funnel`
+- `get_forms_breakdown` and `get_forms_details` (`page: "/path"`) — Form submissions by page and by form
+- `get_heatmap` (`page: "/path"`, `period: "30d"`) — Clicks per element with a desktop/mobile split, clicks on areas that aren't clickable, and the share of visitors who reach each depth
+- `get_clicks_details` (`page: "/path"`) — Clicks per element with the traffic source of each
 - `get_clicks_breakdown` — Cross-page click comparison
+
+> **Segments.** `query_funnel` accepts `breakdownBy` (`device`, `utm_source`), but check the response: if it has no `breakdown` block, the split was not applied, so don't report the totals as a segment. Compare the device and traffic-source splits from `get_page_details` for each step instead.
+
+> **If `query_funnel` returns an error**, estimate the funnel from `get_pages_breakdown` (`unique_visitors` per page) and `get_forms_breakdown` (`unique_sessions` for the final step). Say in the output that it is an estimate, because these counts don't follow the same visitor from step to step.
 
 ### Step 2: Map the Funnel
 
@@ -88,12 +91,12 @@ Why absolute over percentage: A 50% drop-off at a step with 100 visitors loses 5
 
 For each high-drop-off step, investigate:
 
-- **Page load time** — Slow pages kill conversions. Check if the step has performance issues.
+- **Page load time** — Slow pages lose visitors. Humblytics doesn't measure load time, so check the page with PageSpeed Insights.
 - **Mobile vs desktop** — Is the drop-off concentrated on mobile? Layout/UX issue.
 - **Traffic source** — Do certain acquisition channels show higher drop-off? Expectation mismatch.
-- **Scroll depth** — Are users seeing the CTA? Check scroll depth via `get_page_details` and click density via `get_clicks_details` (there is no heatmap tool).
-- **Click patterns** — Are users clicking non-interactive elements? Confusing UI.
-- **Form fields** — For forms, which field has the highest abandonment rate?
+- **Scroll depth** — Are users seeing the CTA? Compare its position with `scroll.reach` from `get_heatmap`.
+- **Click patterns** — Are users clicking things that aren't clickable (`clicks.unlabeled`)? Confusing UI.
+- **Form fields** — How many fields does the form ask for, and which could go? Humblytics counts submissions, not which field people quit on, so read the form itself.
 
 When the leak appears concentrated in **paid traffic** (drop-off significantly worse for `utm_source=google` or `utm_source=facebook` than for organic), call `get_ads_attribution` (`startDate`, `endDate` as `YYYY-MM-DD`) to see which specific campaigns are landing on the underperforming page. A creative/landing-page mismatch on one campaign can drag down a whole step's conversion rate. Hand off to `revenue-attributor` for the full ROAS picture or `ad-expert` to fix the creative.
 
@@ -116,14 +119,14 @@ ICE Score: [average of three]
 
 Rank all hypotheses by ICE score and present:
 
-1. **Top 3 Quick Wins** — High ease, decent impact (ship this week)
+1. **Top 3 Quick Wins** — High ease, decent impact (test or fix this week)
 2. **Top 3 High-Impact Tests** — High impact, may require more effort (sprint backlog)
 3. **Strategic Bets** — Lower confidence but potentially transformative (quarterly roadmap)
 
 For each recommendation, include:
 - The specific page or funnel step
 - What to change and why
-- Expected impact on conversion rate
+- The lift range from the matching pattern in `_shared/benchmarks/patterns.json`, with its source
 - Suggested test duration based on traffic volume
 
 ## Analysis Frameworks
@@ -140,10 +143,9 @@ Score = (Reach x Impact x Confidence) / Effort
 ### Segment Analysis Checklist
 
 Always break down conversion data by:
-- Device type (mobile / desktop / tablet)
+- Device type (mobile / desktop)
 - Traffic source (organic / paid / direct / referral / social)
 - Geography (if international)
-- New vs returning visitors
 - Entry page
 
 ### Common Funnel Archetypes
@@ -164,23 +166,25 @@ Present findings as:
 3. **Drop-off Analysis** — Ranked list of leaks with absolute numbers
 4. **Root Cause Diagnosis** — What is causing each major leak
 5. **Prioritized Test Roadmap** — ICE-scored hypotheses ready for execution
-6. **Expected Impact** — If top 3 tests succeed, projected conversion lift
+6. **What to Expect** — Sourced lift ranges for the top 3 tests, and how often tests like these win. Present them as a guide, not a forecast
 
 ## Related Skills
 
 - **ab-test-generator** — Take the hypotheses from this skill and generate actual test configurations
-- **funnel-reporter** — Pull comprehensive funnel reports with traffic & conversion volume (revenue only if a Stripe/ChartMogul revenue connector is attached)
+- **funnel-reporter** — Pull comprehensive funnel reports with traffic & conversion volume (revenue only when a revenue source such as Stripe is connected)
 - **page-cro** — Deep-dive into a specific page's conversion issues
 - **copywriting** — Generate optimized copy for test variants
 
 ## Shared Frameworks (REQUIRED reading)
 
+> Name the source next to every number you quote from these files. Lift ranges come from other companies' tests: use them as a guide, never as a forecast for this page. If the `_shared` files aren't available, for example because this skill was installed on its own, say so and carry on without quoting benchmark numbers.
+
 Before producing recommendations, anchor your analysis against the shared primitives in `skills/_shared/`. Skipping these is the #1 cause of generic, low-confidence output.
 
 - **`_shared/frameworks/preflight-checklist.md`** — five context items to verify before scoring (URL, time range, goal, vertical, statistical reachability). If anything's missing AND would change the recommendation, ask one focused question; otherwise state assumptions explicitly.
 - **`_shared/frameworks/largest-leak-first.md`** — rank by absolute people lost, not by percentage drop. A 10% drop on 10,000 visitors outranks a 50% drop on 100. Always compute absolute loss per step before applying ICE.
-- **`_shared/frameworks/percentile-framing.md`** — report current metrics against vertical p25/p50/p75 bands from `_shared/benchmarks/baselines.json`. Replace "your CVR is low" with "your CVR is at p35 — meaningful headroom to p50".
+- **`_shared/frameworks/percentile-framing.md`** — report current metrics against vertical p25/p50/p75 bands from `_shared/benchmarks/baselines.json`. Replace "your CVR is low" with "your landing page converts at 2.4%, below the 3.5% SaaS median".
 - **`_shared/frameworks/ice-confidence-rubric.md`** — anchor ICE.Confidence on evidence quality, not familiarity. 9–10 = ≥2 sources with n≥1000 in target vertical; 5–6 = general best practice; 1–3 = directional hunch.
-- **`_shared/frameworks/anti-patterns.md`** — counter-evidence for canon advice (customer logos LOST in most DoWhatWorks tests, "free" CTAs lose −16.8% platform-wide on Unbounce, hero video net-negative on mobile, etc.). Read before recommending the "best practice" version of any well-known pattern.
+- **`_shared/frameworks/anti-patterns.md`** — counter-evidence for canon advice (customer logos LOST in most DoWhatWorks tests, CTAs without "free" converted 16.8% better across Unbounce's platform, hero video net-negative on mobile, etc.). Read before recommending the "best practice" version of any well-known pattern.
 - **`_shared/frameworks/base-rate-priors.md`** — realistic priors: only ~14% of CTA tests reach significance; ~31% of headline rewrites beat control. Anchor expectations against base rates, not best-case outliers.
 - **`_shared/benchmarks/patterns.json`** — 54 curated patterns with cited lift ranges, prerequisites, anti-patterns. When recommending a change, find the matching `pattern_id` and quote `evidence[].lift_range_pct` instead of guessing.

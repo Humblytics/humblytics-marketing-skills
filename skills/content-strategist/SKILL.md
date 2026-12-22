@@ -160,7 +160,7 @@ Score = (Reach x Impact x Confidence) / Effort
 **Script format:**
 ```
 [HOOK - on screen]
-"Did you know that 96% of visitors leave your site without converting?"
+"Did you know that [surprising number, with its source]?"
 
 [B-ROLL: analytics dashboard showing bounce rate]
 NARRATION: "Most businesses focus on driving more traffic..."

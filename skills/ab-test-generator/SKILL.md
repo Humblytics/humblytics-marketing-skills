@@ -1,6 +1,6 @@
 ---
 name: ab-test-generator
-description: "Reads page analytics and click data from Humblytics, generates A/B test hypotheses with element selectors, and drafts no-code split tests via the Humblytics MCP for you to approve before they go live. Use when creating A/B tests, split tests, multivariate tests, or when you need to test headlines, CTAs, layouts, or pricing. Triggers: A/B test, split test, experiment, test hypothesis, launch test, variant."
+description: "Reads page analytics, clicks and scroll depth from Humblytics, generates A/B test hypotheses with element selectors, and drafts no-code split tests via the Humblytics MCP for you to approve before they go live. Use when creating A/B tests, split tests, multivariate tests, or when you need to test headlines, CTAs, layouts, or pricing. Triggers: A/B test, split test, experiment, test hypothesis, launch test, variant."
 metadata:
   version: 1.0.0
   author: Humblytics
@@ -12,7 +12,7 @@ metadata:
 
 Generate data-driven A/B test configurations from Humblytics analytics and heatmap data. This skill creates complete test definitions including hypotheses, variant specifications with CSS/element selectors, success metrics, sample size requirements, and can create the test as a draft through the Humblytics MCP. A person approves it before any visitor sees it.
 
-Live data comes from the Humblytics MCP (server `humblytics`) — read tools like `get_page_details`, `get_clicks_details`, and `get_split_test_recommendations`, and write tools like `create_split_test`, `activate_split_test`, `update_split_test`, and `stop_split_test`.
+Live data comes from the Humblytics MCP (server `humblytics`) — read tools like `get_page_details`, `get_heatmap`, and `get_split_test_recommendations`, and write tools like `create_split_test`, `activate_split_test`, `update_split_test`, and `stop_split_test`.
 
 ## When to Use
 
@@ -20,7 +20,7 @@ Live data comes from the Humblytics MCP (server `humblytics`) — read tools lik
 - Generating test hypotheses for a specific page or funnel step
 - Creating no-code split tests via the Humblytics MCP, then launching them once approved
 - Calculating required sample size and test duration
-- Designing multivariate test matrices
+- Planning tests with several variants
 - Reviewing and iterating on existing test results
 
 ## Setup
@@ -32,7 +32,7 @@ Keep the security ethos: **never paste API keys directly into chat** and never c
 ## Before You Start
 
 1. **Confirm property and page** — Which page URL to test (the MCP resolves the property; use `list_properties` only for multi-property keys)
-2. **Pull current data** — Retrieve page analytics, click data, and current conversion rate via the MCP
+2. **Pull current data** — Retrieve page analytics, clicks and scroll depth, and the current conversion rate via the MCP
 3. **Check existing tests** — Look for any running tests to avoid conflicts (`list_split_tests`)
 4. **Understand the goal** — What is the primary conversion action on this page?
 5. **Verify traffic volume** — Ensure enough traffic for statistical significance within a reasonable timeframe
@@ -44,28 +44,30 @@ Keep the security ethos: **never paste API keys directly into chat** and never c
 
 Pull data from Humblytics:
 
-- **Page analytics**: Traffic volume, bounce rate, time on page, scroll depth
-- **Heatmap data**: Click maps, scroll maps, attention maps
-- **Event data**: CTA clicks, form interactions, video plays
-- **Device split**: Mobile vs desktop behavior differences
-- **Source split**: How different traffic sources behave on this page
+- **Page analytics**: Traffic volume, bounce rate, time on page, average scroll
+- **Heatmap data**: Which elements get clicked, how far visitors scroll, and where most of them stop
+- **Conversions**: CTA clicks and form submissions
+- **Device split**: Mobile vs desktop differences
+- **Source split**: Where this page's traffic comes from
 
-MCP tools (analytics reads take `start`, `end` (ISO-8601), and `timezone`):
-- `get_page_details` (page param) — Single-page deep dive (UTM, device, country, scroll depth, bounce)
-- `get_clicks_details` (page param) — Click data with UTM attribution (there is no heatmap endpoint; click data is the closest analogue)
-- `get_forms_details` (page param) — Form submissions and conversion rates for that page (no generic events tool exists)
-- `list_split_tests` — List existing experiments. Optionally filter by status (`draft`/`active`/`complete`)
+MCP tools (the date-range tools take `start` and `end` (ISO-8601), and an optional `timezone`):
+- `get_heatmap` (page param, optional `period` of `24h`, `7d`, `30d` or `90d`) — Clicks per element with a desktop/mobile split, clicks on areas that aren't clickable, and the share of visitors who reach each depth of the page. No dates needed
+- `get_page_details` (page param) — Traffic, bounce rate and average scroll for one page, split by UTM, device and country
+- `get_clicks_details` (page param) — Clicks per element with the traffic source of each
+- `get_forms_details` (page param) — Form submissions on that page. Divide by the page's visitors for a conversion rate
+- `list_split_tests` — List existing tests. Optionally filter by status (`draft`/`active`/`complete`)
+- `get_split_test_recommendations` — Test ideas drafted from the page's own data, each with a `confidence_score`
 
 ### Step 2: Identify Test Opportunities
 
 Analyze the data for signals:
 
 **High-value signals from heatmaps:**
-- Users clicking non-clickable elements (rage clicks) — make them clickable or remove confusion
-- Low scroll depth — critical content is below the fold, move it up
-- CTA getting few clicks despite visibility — copy, color, or placement issue
-- Form field abandonment — simplify or reorder fields
-- Dead zones — large page areas with no interaction
+- A high share of clicks on areas that aren't clickable (`clicks.unlabeled`) — make them links or remove the confusion
+- Most visitors stop before the CTA or the proof (`scroll.reach`, `scroll.biggestDrop`) — move it up
+- Many visitors reach the CTA but few click it — copy, offer, or contrast issue
+- The menu or logo takes more clicks than the CTA — too many ways out
+- The CTA's share of clicks is much lower on one device — fix that layout first
 
 **High-value signals from analytics:**
 - High bounce rate from specific sources — message mismatch
@@ -90,7 +92,7 @@ Primary Metric: [conversion event or goal]
 Secondary Metrics: [engagement metrics to monitor]
 
 Element Selector: [CSS selector for the element to modify]
-Change Type: [text | style | visibility | layout | redirect]
+Change Type: [text | css | html | image | delete | duplicate | redirect]
 ```
 
 ### Step 4: Calculate Sample Size and Duration
@@ -116,7 +118,7 @@ Days = (n * number_of_variants) / daily_traffic_to_page
 Present this clearly:
 - Required sample per variant
 - Total sample needed
-- Estimated days to reach significance at current traffic
+- Estimated days to reach that sample at current traffic
 - Recommendation: proceed, increase traffic first, or test a larger change
 
 ### Step 5: Define Test Configuration
@@ -149,12 +151,14 @@ A test that sends visitors to a different page (`type: "redirect"`) uses `url` i
 { "label": "Variant B: new page", "url": "/pricing-v2" }
 ```
 
-- **Required:** `name`, `page`, `type` and `variants` (1 to 3). Do not add a control: Humblytics creates it from the current page.
+- **Required:** `name` (up to 100 characters), `page`, `type` and `variants` (1 to 3). Do not add a control: Humblytics creates it from the current page.
 - **`changes[]`:** each has a `selector`, an `op` (`text`, `css`, `html`, `image`, `delete`, `duplicate`) and a `value`. For `css`, `value` is an object of CSS properties. For `delete` and `duplicate`, pass an empty string.
 - **`goal`** (optional): `click_through_rate`, `form_submissions`, `bounce_rate`, `session_time`, `page_funnel`, `external_page_funnel` or `revenue`. Use `form_submissions` when the conversion is a form. Only use `revenue` when a revenue source such as Stripe is connected for the property.
 - **`auto_stop_days`** (optional): 1 to 30. A test stops after 30 days unless you set fewer.
 
-`get_split_test_recommendations` returns fields that map straight onto a change: `element_selector` to `selector`, `change_type` to `op`, `variant_value` to `value`.
+`get_split_test_recommendations` returns fields that map straight onto a change: `element_selector` to `selector`, `change_type` to `op`, `variant_value` to `value`. One exception: a `change_type` of `layout` is not an `op`. Write it as a `css` or `html` change.
+
+Check every selector against the page's HTML first. A `selector` from `get_heatmap` can be a tracking name, such as `nav-logo`, rather than working CSS.
 
 ### Step 6: Get Approval, Then Launch
 
@@ -166,10 +170,17 @@ A test that sends visitors to a different page (`type: "redirect"`) uses `url` i
 
 Never tell the person a test is live until `status` is `active`.
 
+**If the tool refuses:**
+- `too_many_drafts`: 10 drafts are already waiting. Ask which to discard.
+- `plan_limit_reached`: the plan has no free slot for another running test. Stop one or upgrade.
+- `launch_not_allowed`: the person turned off launching tests for this key. Don't retry. They can activate the draft in the app.
+
 **To manage a test:**
-- `get_split_test` (`experimentId`): details with per-variant metrics in the same response. Only act on a variant once its confidence is >= 70.
+- `get_split_test` (`experimentId`): details with each variant's visits and goal events. These are raw counts, with no confidence score. Work out each rate as goal events divided by sessions, and call it a progress check, not a result.
 - `update_split_test` (`experimentId`): change the `name` or `auto_stop_days` of a draft or a running test.
-- `stop_split_test` (`experimentId`, optional `reason`): stops a running test for good, after the person approves. It can't be restarted.
+- `stop_split_test` (`experimentId`, optional `reason`): stops a running test for good, after the person approves. It can't be restarted. Stopping a draft discards it.
+
+**To call a winner:** send the person to the test's results page in Humblytics. It names a winner only when the chance to beat the control is at least 95%, the planned sample is in, and the minimum run has passed (3 days for a `nocode` test, 7 for a `redirect` test). Trials, payments and revenue also need 14 days to settle after the last visitor joins. Don't declare a winner from `get_split_test` counts alone. The `confidence_score` on a recommendation rates the idea, not a result.
 
 **To document for manual launch:**
 - Output the full test specification
@@ -180,9 +191,9 @@ Never tell the person a test is live until `status` is `active`.
 
 | Scenario | Test Type | Notes |
 |----------|-----------|-------|
-| One element change | A/B test | Fastest to significance |
+| One element change | A/B test | Needs the least traffic |
 | Two element changes | A/B/C test | Test both independently |
-| Multiple interacting elements | Multivariate | Needs 4x+ traffic |
+| Multiple interacting elements | Multivariate | Make each combination its own variant, up to 3 plus the control. Every extra variant needs more traffic |
 | Completely different page | Split URL test | Redirect-based |
 | Copy variations only | A/B test | Quick wins |
 | Layout restructure | Split URL test | Build separate variant page |
@@ -222,9 +233,9 @@ Never tell the person a test is live until `status` is `active`.
 
 1. **Testing too small a change** — If your MDE requires 50,000 visitors per variant, the change is too subtle. Test bolder.
 2. **Running too many tests on one page** — Interaction effects corrupt results. One test per page at a time.
-3. **Stopping early on positive results** — Peeking inflates false positives. Commit to the sample size.
+3. **Stopping early on positive results** — Checking early and stopping on a good day picks false winners. Commit to the sample size.
 4. **Ignoring secondary metrics** — A variant that increases signups but increases churn is not a win.
-5. **Not segmenting results** — A test can be flat overall but show strong wins on mobile. Always segment.
+5. **Not segmenting results** — A test can be flat overall but show strong wins on mobile. Segment to find the next test idea, not to rescue a losing one: small segments swing a lot.
 
 ## Output Format
 
@@ -235,8 +246,8 @@ For each generated test, present:
 3. **Variants** — Control and variant descriptions
 4. **Selectors** — CSS selectors and exact changes
 5. **Metrics** — Primary and secondary goals
-6. **Duration** — Estimated days to significance
-7. **Expected Impact** — Projected conversion lift range
+6. **Duration** — Estimated days to reach the sample size
+7. **Expected Impact** — The lift range from the matching pattern, with its source. It is a guide from other companies' tests, not a forecast
 
 ## Related Skills
 
@@ -246,6 +257,8 @@ For each generated test, present:
 - **funnel-reporter** — Track how test results affect downstream funnel metrics
 
 ## Shared Frameworks (REQUIRED reading)
+
+> Name the source next to every number you quote from these files. Lift ranges come from other companies' tests: use them as a guide, never as a forecast for this page. If the `_shared` files aren't available, for example because this skill was installed on its own, say so and carry on without quoting benchmark numbers.
 
 Test design without grounding in base rates produces overconfident projections. Read these before generating test configs.
 

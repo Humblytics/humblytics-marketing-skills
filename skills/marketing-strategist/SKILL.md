@@ -140,7 +140,7 @@ For any launch or channel, define:
 
 ### Growth Model Template
 
-> Note: MRR/revenue/CAC/LTV come from a billing source (Stripe/ChartMogul), not Humblytics — Humblytics returns revenue=0 unless a revenue connector is attached.
+> Note: MRR/revenue/CAC/LTV come from a billing source (Stripe/ChartMogul), not Humblytics — Humblytics adds revenue by ad campaign when a source such as Stripe is connected, and returns `null` when none is.
 
 Build a simple growth model:
 

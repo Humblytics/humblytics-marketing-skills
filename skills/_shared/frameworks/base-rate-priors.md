@@ -61,19 +61,19 @@ Full table in `_shared/benchmarks/baselines.json`. Quick reference:
 | All sites, desktop | site-wide CVR | 3.82% |
 | All sites, mobile | site-wide CVR | 1.32% (~3× desktop gap) |
 | B2B SaaS pricing page | CVR | 3.8% |
-| B2B SaaS pricing page (well-optimized) | CVR | 8–12% (p75 zone) |
+| B2B SaaS pricing page (well-optimized) | CVR | 8–12% |
 | Ecommerce checkout | fields per checkout | 11.3 |
 | Ecommerce checkout (Baymard optimum) | fields per checkout | 8 |
 | B2B lead-gen MQL → revenue | conversion | 12% |
 
-**Use baseline_percentile framing in reports** — say "your pricing-page CVR is 2.4%, at roughly p25 of the B2B SaaS distribution" instead of "your conversion is bad." See `_shared/frameworks/percentile-framing.md`.
+**Use baseline_percentile framing in reports** — say "your pricing page converts at 2.4%, below the 3.8% SaaS median" instead of "your conversion is bad." See `_shared/frameworks/percentile-framing.md`.
 
 ---
 
 ## Mobile vs desktop multipliers
 
 - Mobile CVR is ~3× lower than desktop in most verticals (1.32% vs 3.82% globally)
-- Mobile load delay penalty: **1s = −7% CVR, 3s = −20% CVR**
+- Slow mobile pages lose conversions. Sources differ on how much: from **7% to 20%** for a one to three second delay. Quote the range, not one number
 - 60–70% of traffic is mobile in most B2C contexts; 30–50% in B2B
 - Mobile lift magnitudes are typically *larger in percentage terms* because baseline is lower — but absolute conversions per visitor are still lower than desktop
 

@@ -131,7 +131,7 @@ Run the funnel-reporter skill for my /signup flow.
 
 ## Skills (standalone, no MCP required)
 
-The `skills/` directory contains the same 12 skills as plain markdown files following the [Agent Skills](https://agentskills.io) spec. They work with Claude Code, Cursor, Windsurf, Cline, and any assistant that supports the spec — without needing the MCP server.
+The `skills/` directory contains the same 12 skills, plus `marketing-playbooks`, as plain markdown files following the [Agent Skills](https://agentskills.io) spec. They work with Claude Code, Cursor, Windsurf, Cline, and any assistant that supports the spec — without needing the MCP server.
 
 ### Live-data skills (connect to the Humblytics MCP)
 
@@ -154,6 +154,7 @@ The `skills/` directory contains the same 12 skills as plain markdown files foll
 | [copywriting](skills/copywriting/SKILL.md) | Conversion copywriting for landing pages, emails, and ads |
 | [ad-expert](skills/ad-expert/SKILL.md) | Paid advertising across Meta, Google, TikTok, LinkedIn, YouTube |
 | [content-strategist](skills/content-strategist/SKILL.md) | Multi-format content strategy: articles, newsletters, social, video, SEO |
+| [marketing-playbooks](skills/marketing-playbooks/SKILL.md) | Picks one job from the [playbook library](https://humblytics.com/playbooks) and runs it with you, start to finish |
 
 ### Installing the standalone skills
 
@@ -175,7 +176,7 @@ If you manage several properties, you can pin one for the whole connection by ad
 
 To verify, ask your agent to list the `humblytics` server's tools and call `get_traffic_realtime` with no arguments. If tools don't appear, confirm `$HUMBLYTICS_API_KEY` is set in the environment the client launched from, then reload the client.
 
-> The context-only skills (page-cro, email-sequences, seo-strategist, marketing-strategist, copywriting, ad-expert, content-strategist) work without any connection. `ad-expert` will additionally pull live spend and attribution through the `humblytics` MCP when it's connected, but doesn't require it.
+> The context-only skills (page-cro, email-sequences, seo-strategist, marketing-strategist, copywriting, ad-expert, content-strategist, marketing-playbooks) work without any connection. `ad-expert` will additionally pull live spend and attribution through the `humblytics` MCP when it's connected, but doesn't require it.
 
 ## Meta Ads and Google Ads — three paths
 

@@ -72,6 +72,7 @@ ai-marketing-skills/
     page-cro/SKILL.md
     email-sequences/SKILL.md
     seo-strategist/SKILL.md
+    marketing-playbooks/SKILL.md    (reads humblytics.com/playbooks.md)
     marketing-strategist/SKILL.md
     copywriting/SKILL.md
     ad-expert/SKILL.md
